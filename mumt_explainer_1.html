@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUM-T: MB-346 e Kızılelma</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f7f4;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px}
+  .card{background:#fff;border-radius:14px;border:1px solid #e0ddd6;padding:20px 22px;max-width:700px;width:100%;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  h1{font-size:15px;font-weight:600;color:#2c2c2a;margin-bottom:4px;letter-spacing:.01em}
+  .subtitle{font-size:12px;color:#888780;margin-bottom:14px}
+  svg{display:block;width:100%}
+  .dots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#d3d1c7;transition:background .2s}
+  .dot.active{background:#2c2c2a}
+  .phase-box{background:#f8f7f4;border-radius:10px;padding:12px 14px;margin:10px 0;min-height:88px}
+  .phase-row{display:flex;gap:10px;align-items:flex-start}
+  .badge{background:#e6f1fb;color:#185fa5;font-size:11px;font-weight:600;padding:3px 10px;border-radius:6px;white-space:nowrap;margin-top:2px;flex-shrink:0}
+  .phase-title{font-size:13px;font-weight:600;color:#2c2c2a;margin-bottom:4px}
+  .phase-desc{font-size:12px;color:#5f5e5a;line-height:1.65}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .nav button{font-size:12px;padding:7px 16px;border-radius:8px;border:1px solid #d3d1c7;background:#fff;color:#2c2c2a;cursor:pointer;transition:background .15s}
+  .nav button:hover:not(:disabled){background:#f1efe8}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav span{font-size:11px;color:#888780}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #e0ddd6}
+  .li{display:flex;align-items:center;gap:5px;font-size:11px;color:#5f5e5a}
+  @keyframes dashmove{to{stroke-dashoffset:-24}}
+  @keyframes dashrev{to{stroke-dashoffset:24}}
+  .dl-anim{animation:dashmove 1.4s linear infinite}
+  .isr-anim{animation:dashrev 1.8s linear infinite}
+  @media(prefers-reduced-motion:reduce){.dl-anim,.isr-anim{animation:none}}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>MUM-T — MB-346 &amp; Kızılelma</h1>
+  <p class="subtitle">Manned-Unmanned Teaming: simulazione delle fasi operative</p>
+
+  <div class="dots" id="dots"></div>
+
+  <svg viewBox="0 0 680 260" id="mapsvg">
+    <defs>
+      <marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="#BA7517" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+      <marker id="rm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="#A32D2D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+      <marker id="gm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+
+    <!-- Grid -->
+    <line x1="40" y1="50" x2="640" y2="50" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="40" y1="100" x2="640" y2="100" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="40" y1="150" x2="640" y2="150" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="40" y1="200" x2="640" y2="200" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="100" y1="20" x2="100" y2="240" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="200" y1="20" x2="200" y2="240" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="300" y1="20" x2="300" y2="240" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="400" y1="20" x2="400" y2="240" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="500" y1="20" x2="500" y2="240" stroke="#e8e6e0" stroke-width="0.5"/>
+    <line x1="600" y1="20" x2="600" y2="240" stroke="#e8e6e0" stroke-width="0.5"/>
+
+    <!-- Standoff line -->
+    <line x1="330" y1="20" x2="330" y2="240" stroke="#b4b2a9" stroke-width="1" stroke-dasharray="8 4"/>
+    <text font-family="-apple-system,sans-serif" font-size="10" x="334" y="32" fill="#888780">Standoff</text>
+
+    <!-- Threat zone -->
+    <circle cx="525" cy="128" r="82" fill="#fcebeb" stroke="#A32D2D" stroke-width="0.8" stroke-dasharray="6 3" fill-opacity="0.4"/>
+    <text font-family="-apple-system,sans-serif" font-size="10" x="525" y="32" text-anchor="middle" fill="#A32D2D">Zona di minaccia</text>
+
+    <!-- GCS -->
+    <rect x="38" y="205" width="52" height="26" rx="5" fill="#f1efe8" stroke="#b4b2a9" stroke-width="0.5"/>
+    <text font-family="-apple-system,sans-serif" font-size="10" x="64" y="222" text-anchor="middle" fill="#5f5e5a">GCS</text>
+
+    <!-- SAM target -->
+    <g id="target" opacity="0">
+      <circle cx="498" cy="118" r="9" fill="none" stroke="#A32D2D" stroke-width="1.5"/>
+      <line x1="490" y1="110" x2="506" y2="126" stroke="#A32D2D" stroke-width="1.5"/>
+      <line x1="506" y1="110" x2="490" y2="126" stroke="#A32D2D" stroke-width="1.5"/>
+      <text font-family="-apple-system,sans-serif" font-size="9" x="512" y="114" fill="#A32D2D">SAM</text>
+    </g>
+
+    <!-- Lines -->
+    <line id="gcs-line" x1="88" y1="217" x2="88" y2="217" stroke="#888780" stroke-width="0.8" stroke-dasharray="5 3" opacity="0"/>
+    <line id="dl-line" class="dl-anim" x1="0" y1="0" x2="0" y2="0" stroke="#BA7517" stroke-width="1.5" stroke-dasharray="8 4" opacity="0" marker-end="url(#am)"/>
+    <line id="isr-line" class="isr-anim" x1="0" y1="0" x2="0" y2="0" stroke="#0F6E56" stroke-width="1" stroke-dasharray="5 4" opacity="0" marker-end="url(#gm)"/>
+    <line id="mun-line" x1="0" y1="0" x2="0" y2="0" stroke="#A32D2D" stroke-width="2" opacity="0" marker-end="url(#rm)"/>
+
+    <!-- MB-346 -->
+    <g id="mb346" transform="translate(88,213)">
+      <polygon points="-2,-11 18,0 -2,11 3,0" fill="#185FA5" stroke="#0C447C" stroke-width="0.5"/>
+      <text font-family="-apple-system,sans-serif" font-size="9" x="8" y="-17" text-anchor="middle" fill="#2c2c2a">MB-346</text>
+    </g>
+
+    <!-- Kizilelma -->
+    <g id="kizil" transform="translate(88,213)">
+      <polygon points="-2,-9 16,0 -2,6 3,0" fill="#0F6E56" stroke="#085041" stroke-width="0.5"/>
+      <text font-family="-apple-system,sans-serif" font-size="9" x="7" y="20" text-anchor="middle" fill="#2c2c2a">Kızılelma</text>
+    </g>
+  </svg>
+
+  <div class="phase-box">
+    <div class="phase-row">
+      <div class="badge" id="pnum">Fase 1</div>
+      <div>
+        <div class="phase-title" id="ptitle"></div>
+        <div class="phase-desc" id="pdesc"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="btn-p" onclick="nav(-1)">← Indietro</button>
+    <span id="sctr"></span>
+    <button id="btn-n" onclick="nav(1)">Avanti →</button>
+  </div>
+
+  <div class="legend">
+    <div class="li"><svg width="16" height="10"><polygon points="0,5 12,0 12,10" fill="#185FA5"/></svg> MB-346 (pilotato)</div>
+    <div class="li"><svg width="16" height="10"><polygon points="0,5 12,2 12,8" fill="#0F6E56"/></svg> Kızılelma (UCAV)</div>
+    <div class="li"><svg width="18" height="4" style="margin-top:3px"><line x1="0" y1="2" x2="18" y2="2" stroke="#BA7517" stroke-width="1.5" stroke-dasharray="5 3"/></svg> Datalink</div>
+    <div class="li"><svg width="18" height="4" style="margin-top:3px"><line x1="0" y1="2" x2="18" y2="2" stroke="#0F6E56" stroke-width="1" stroke-dasharray="4 3"/></svg> Feed ISR</div>
+    <div class="li"><svg width="18" height="4" style="margin-top:3px"><line x1="0" y1="2" x2="18" y2="2" stroke="#A32D2D" stroke-width="2"/></svg> Ingaggio</div>
+  </div>
+</div>
+
+<script>
+const phases=[
+  {title:"Sincronizzazione pre-missione",desc:"La GCS carica i parametri di missione su entrambe le piattaforme. Il pilota dell'MB-346 rivede il tasking nel display di cockpit; il Kızılelma riceve coordinate operative e regole d'ingaggio.",mb:[95,190],kz:[95,225],dl:false,isr:false,tgt:false,gcs:true,mun:false},
+  {title:"Handshake datalink",desc:"Dopo il decollo, l'MB-346 stabilisce un datalink crittografato con il Kızılelma. Telemetria bidirezionale confermata: stato sistemi, carburante, GPS, payload. Il pilota ha visibilità completa sull'UCAV.",mb:[165,165],kz:[192,182],dl:true,isr:false,tgt:false,gcs:true,mun:false},
+  {title:"Assegnazione compiti (tasking)",desc:"Dall'interfaccia tattile del cockpit, il pilota designa il Kızılelma per la soppressione delle difese aeree (SEAD) e ISR nel settore target. Kızılelma è ora il 'loyal wingman': vola in formazione, condivide situational awareness.",mb:[232,162],kz:[265,175],dl:true,isr:false,tgt:false,gcs:false,mun:false},
+  {title:"Penetrazione della minaccia",desc:"Il Kızılelma avanza 50–80 km davanti all'MB-346, entrando nell'inviluppo SAM. L'MB-346 rimane oltre la linea di standoff. L'UCAV è expendable: questo è il vantaggio dottrinale chiave del MUM-T.",mb:[265,165],kz:[398,145],dl:true,isr:false,tgt:true,gcs:false,mun:false},
+  {title:"Relay ISR e targeting",desc:"I sensori del Kızılelma identificano il radar SAM. Le coordinate target vengono trasmesse in tempo reale al computer di missione dell'MB-346. Il pilota vede il bersaglio come se fosse in zona di minaccia, ma in sicurezza: reach senza rischio.",mb:[270,165],kz:[460,138],dl:true,isr:true,tgt:true,gcs:false,mun:false},
+  {title:"Decisione e ingaggio",desc:"Il pilota dell'MB-346 autorizza lo strike: human-in-the-loop rimane nella catena decisionale. Il Kızılelma esegue con munizionamento a bordo. Non è autonomia piena: è autonomia delegata con supervisione umana.",mb:[270,165],kz:[466,138],dl:true,isr:true,tgt:true,gcs:false,mun:true},
+  {title:"Handoff e rientro (RTB)",desc:"Missione completata. Il pilota trasferisce il controllo alla GCS oppure ordina il rientro autonomo. Entrambe le piattaforme RTB. Un pilota, due piattaforme, moltiplicazione dell'effetto operativo.",mb:[344,162],kz:[398,155],dl:false,isr:false,tgt:false,gcs:true,mun:false}
+];
+
+let step=0;const N=phases.length;const animIds={};
+
+function getXY(el){const m=(el.getAttribute('transform')||'translate(0,0)').match(/translate\(([^,]+),([^)]+)\)/);return m?[+m[1],+m[2]]:[0,0];}
+
+function animTo(id,tx,ty,dur){
+  if(animIds[id])cancelAnimationFrame(animIds[id]);
+  const el=document.getElementById(id);
+  const[sx,sy]=getXY(el);const t0=performance.now();
+  function frame(now){const p=Math.min((now-t0)/dur,1);const e=1-Math.pow(1-p,3);
+    el.setAttribute('transform',`translate(${sx+(tx-sx)*e},${sy+(ty-sy)*e})`);
+    updateLines();if(p<1)animIds[id]=requestAnimationFrame(frame);else delete animIds[id];}
+  animIds[id]=requestAnimationFrame(frame);
+}
+
+function updateLines(){
+  const ph=phases[step];
+  const[mx,my]=getXY(document.getElementById('mb346'));
+  const[kx,ky]=getXY(document.getElementById('kizil'));
+  const dl=document.getElementById('dl-line');
+  dl.setAttribute('x1',mx);dl.setAttribute('y1',my);dl.setAttribute('x2',kx);dl.setAttribute('y2',ky);
+  dl.setAttribute('opacity',ph.dl?'1':'0');
+  const isr=document.getElementById('isr-line');
+  isr.setAttribute('x1',kx);isr.setAttribute('y1',ky);isr.setAttribute('x2',mx);isr.setAttribute('y2',my);
+  isr.setAttribute('opacity',ph.isr?'0.85':'0');
+  const mun=document.getElementById('mun-line');
+  mun.setAttribute('x1',kx);mun.setAttribute('y1',ky);mun.setAttribute('x2',498);mun.setAttribute('y2',118);
+  mun.setAttribute('opacity',ph.mun?'1':'0');
+  const gc=document.getElementById('gcs-line');
+  gc.setAttribute('x2',mx);gc.setAttribute('y2',my);gc.setAttribute('opacity',ph.gcs?'0.5':'0');
+}
+
+function render(){
+  const ph=phases[step];
+  document.getElementById('pnum').textContent=`Fase ${step+1}`;
+  document.getElementById('ptitle').textContent=ph.title;
+  document.getElementById('pdesc').textContent=ph.desc;
+  document.getElementById('sctr').textContent=`${step+1} / ${N}`;
+  document.getElementById('btn-p').disabled=step===0;
+  document.getElementById('btn-n').disabled=step===N-1;
+  document.getElementById('target').setAttribute('opacity',ph.tgt?'1':'0');
+  animTo('mb346',ph.mb[0],ph.mb[1],600);
+  animTo('kizil',ph.kz[0],ph.kz[1],600);
+  const dotsEl=document.getElementById('dots');dotsEl.innerHTML='';
+  for(let i=0;i<N;i++){const d=document.createElement('div');d.className='dot'+(i===step?' active':'');dotsEl.appendChild(d);}
+  setTimeout(updateLines,50);
+}
+
+function nav(d){step=Math.max(0,Math.min(N-1,step+d));render();}
+render();
+</script>
+</body>
+</html>
